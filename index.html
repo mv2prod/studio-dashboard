@@ -118,6 +118,10 @@
     body{padding:0} .fchip,.search{display:none}
     [contenteditable][data-ph]:empty:before{content:""!important}
     .printcap{display:block;margin:12px 0 2px;font-size:12px;color:var(--muted)}
+    /* keep the full table on paper regardless of page width */
+    .tr{grid-template-columns:minmax(0,1.4fr) minmax(0,1.5fr) 92px 84px 88px 0!important;gap:10px!important;padding:10px 4px!important}
+    .tr .pj,.tr .dt-col,.tr.head .pj,.tr.head .dt-col{display:block!important}
+    .tiles{gap:9px} .tile{padding:13px} .pipe{margin-top:10px}
   }
 </style>
 </head>
