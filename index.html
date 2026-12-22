@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Studio Dashboard — MV2 Productions</title>
+<meta name="description" content="A simple dashboard for creative business owners: track client inquiries, your pipeline value, bookings and follow-ups. Free, offline, no sign-up.">
+<style>
+  :root{--paper:#fbfaf8;--card:#fff;--ink:#141210;--muted:#837b72;--rule:#e7e3dc;--line:#ded8cf;--accent:#B00D23;--accent2:#8c0a1b;--chip:#f3efe9;--green:#3f7d53;}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:"Helvetica Neue",Arial,system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.4;padding:0 22px 110px;overflow-x:hidden}
+  .wrap{max-width:1000px;margin:0 auto}
+  .serif{font-family:Georgia,"Times New Roman",serif;font-style:italic}
+  a{color:inherit;text-decoration:none}
+  [contenteditable]{outline:none;border-radius:3px}
+  [contenteditable]:hover{box-shadow:0 0 0 1px var(--line)}
+  [contenteditable]:focus{box-shadow:0 0 0 1.5px var(--accent);background:#fff}
+  [contenteditable][data-ph]:empty:before{content:attr(data-ph);color:var(--muted);opacity:.5}
+  button{font:inherit;cursor:pointer;border:none;background:none}
+
+  header.in{padding:44px 0 6px;max-width:680px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:24px}
+  .brand .wm{font-weight:800;font-size:17px;letter-spacing:-.01em}
+  .brand .t{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  h1.big{font-weight:800;font-size:clamp(32px,7vw,52px);line-height:1;letter-spacing:-.03em;margin-bottom:14px}
+  .lede{max-width:48ch;color:var(--muted);font-size:15px}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px}
+  .btn{background:var(--accent);color:#fff;border-radius:40px;padding:13px 26px;font-size:15px;font-weight:700;transition:filter .12s}
+  .btn:hover{filter:brightness(1.08)}
+  .ghostbtn{background:none;color:var(--ink);border:1px solid var(--line);border-radius:40px;padding:11px 20px;font-size:14px;font-weight:600}
+  .ghostbtn:hover{border-color:var(--ink)}
+  .linkbtn{background:none;color:var(--accent);font-size:14px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+
+  #dash{display:none}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:34px 0 18px;border-bottom:2px solid var(--ink)}
+  .top .wordmark{font-weight:800;font-size:clamp(26px,4vw,36px);letter-spacing:-.03em}
+  .top .wordmark .serif{font-weight:400}
+  .top .rt{text-align:right}
+  .top .ey{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .top .dt{font-weight:700;font-size:13px;margin-top:3px}
+
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:22px}
+  .tile{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:18px 18px 16px}
+  .tile .k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+  .tile .v{font-weight:800;font-size:34px;line-height:1;letter-spacing:-.02em;margin-top:9px;font-variant-numeric:tabular-nums}
+  .tile .s{font-size:12px;color:var(--muted);margin-top:6px}
+  .tile.flag .v{color:var(--accent)}
+
+  .pipe{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;margin-top:14px}
+  .pipe .hd{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:12px}
+  .pbar{display:flex;height:16px;border-radius:5px;overflow:hidden;background:var(--chip)}
+  .pbar i{height:100%}
+  .plegend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:12px}
+  .plegend span{display:inline-flex;align-items:center;gap:7px;color:var(--muted)}
+  .plegend b{color:var(--ink);font-weight:700}
+  .dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
+
+  .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:26px 0 8px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .fchip{font-size:12.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:30px;padding:7px 14px}
+  .fchip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .sp{flex:1}
+  .search{border:1px solid var(--line);border-radius:30px;padding:9px 16px;font:inherit;font-size:14px;min-width:200px;background:var(--card);color:var(--ink)}
+  .search:focus{outline:none;border-color:var(--ink)}
+
+  .tbl{margin-top:8px;border-top:1px solid var(--line)}
+  .tr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1.6fr) 118px 110px 120px 30px;gap:12px;align-items:center;padding:13px 4px;border-bottom:1px solid var(--rule)}
+  .tr.head{position:sticky;top:0;background:var(--paper);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:10px 4px;border-bottom:1px solid var(--line)}
+  .tr>*{min-width:0}
+  .cl{font-weight:700;font-size:15px;overflow-wrap:anywhere}
+  .pj{font-size:13.5px;color:var(--muted);overflow-wrap:anywhere}
+  .val{font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;text-align:right}
+  .dt2{font-size:13px;color:var(--muted)}
+  .due{color:var(--accent);font-weight:700}
+  .st{justify-self:start}
+  .pill{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:5px 11px;border-radius:30px;border:1px solid transparent;white-space:nowrap}
+  .pill.New{background:var(--chip);color:var(--muted)}
+  .pill.Quoted{background:none;color:var(--ink);border-color:var(--line)}
+  .pill.Booked{background:var(--accent);color:#fff}
+  .pill.Completed{background:var(--ink);color:#fff}
+  .pill.Lost{background:none;color:var(--muted);border-color:var(--rule);text-decoration:line-through}
+  .del{width:26px;height:26px;border-radius:50%;border:1px solid var(--rule);color:var(--muted);font-size:12px;opacity:.55;justify-self:end}
+  .del:hover{opacity:1;border-color:var(--accent);color:var(--accent)}
+  .addrow{margin-top:16px}
+  .addbtn{border:1px dashed var(--line);color:var(--muted);border-radius:30px;padding:9px 18px;font-size:13px;font-weight:600}
+  .addbtn:hover{border-color:var(--ink);color:var(--ink)}
+  .empty{padding:30px 4px;color:var(--muted);font-size:14px}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:40px;padding-top:20px;border-top:1px solid var(--line)}
+  footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  footer a{color:var(--accent);font-weight:700}
+
+  @media(max-width:760px){ .tiles{grid-template-columns:1fr 1fr} .tr{grid-template-columns:minmax(0,1fr) 110px 96px 28px;} .tr .pj,.tr .dt-col{display:none} .tr.head .pj,.tr.head .dt-col{display:none} }
+  @media print{ .brand,.row,.bar,.addrow,.toolbar,.del,.linkbtn,footer .no{display:none!important} body{padding:0} .fchip,.search{display:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="in" id="panel">
+    <div class="brand"><span class="wm">MV2</span><span class="t">Studio Dashboard</span></div>
+    <h1 class="big">Know where every<br>inquiry stands.</h1>
+    <p class="lede">A dead-simple dashboard for running a creative business. Log every inquiry, see your pipeline value, what's booked, and who needs a follow-up today. Tap anything to edit. Free, works offline, nothing saved to a server.</p>
+    <div class="row"><button class="btn" id="start">Open the dashboard</button><button class="linkbtn" id="example">Load sample data</button></div>
+  </header>
+
+  <div id="dash">
+    <div class="top">
+      <div class="wordmark"><span class="serif">Studio Dashboard</span></div>
+      <div class="rt"><div class="ey">As of</div><div class="dt" id="today"></div></div>
+    </div>
+    <div class="tiles" id="tiles"></div>
+    <div class="pipe" id="pipe"></div>
+    <div class="bar">
+      <div class="chips" id="chips"></div>
+      <span class="sp"></span>
+      <input class="search" id="search" placeholder="Search client or project" spellcheck="false">
+    </div>
+    <div class="tbl" id="tbl"></div>
+    <div class="addrow"><button class="addbtn" id="add">+ Add inquiry</button></div>
+    <div class="toolbar">
+      <button class="ghostbtn" id="print">Print / Save PDF</button>
+      <button class="ghostbtn no" id="reset">Reset</button>
+    </div>
+    <footer>A free tool from <a href="https://mv2prod.co" target="_blank" rel="noopener">MV2 Productions</a>. Built with Claude. Your data stays on your device.</footer>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var LS="mv2dashboard.v1"; var data=null; var filter="All", q="";
+  var TABID=Math.random().toString(36).slice(2)+Date.now().toString(36); var reloading=false, pendingReload=null;
+  var STATUSES=["New","Quoted","Booked","Completed","Lost"];
+  var PCOL={New:"#cfc7bb",Quoted:"#9a9087",Booked:"#B00D23",Completed:"#141210",Lost:"#e0d9cf"};
+
+  function uid(){ return "i"+Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+  function load(){ try{return JSON.parse(localStorage.getItem(LS));}catch(e){return null;} }
+  function save(){
+    try{
+      if(!data){ localStorage.setItem(LS,JSON.stringify({cleared:true,rev:Date.now(),tab:TABID})); return; }
+      var cur=null; try{cur=JSON.parse(localStorage.getItem(LS)||"null");}catch(_){cur=null;}
+      if(cur && cur.rev && data.rev && cur.rev>data.rev && cur.tab!==TABID){ reloading=true; if(cur.cleared){data=null;showPanel();} else {data=cur; if(document.getElementById("dash").style.display!=="none") render();} reloading=false; return; }
+      data.rev=Math.max((data.rev||0)+1,Date.now()); data.tab=TABID;
+      localStorage.setItem(LS,JSON.stringify(data));
+    }catch(e){}
+  }
+  function esc(s){var d=document.createElement("div");d.textContent=(s==null?"":s);return d.innerHTML;}
+  function todayISO(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+  function fmt$(n){ n=Math.round(+n||0); return "$"+n.toLocaleString("en-US"); }
+  function parse$(s){ var n=parseFloat(String(s).replace(/[^0-9.]/g,"")); return isNaN(n)?0:n; }
+  function toISO(s){ if(!s) return ""; if(/^\d{4}-\d{2}-\d{2}$/.test(s)) return s; var d=new Date(s); return isNaN(d)?"":d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+  function fmtDate(s){ var iso=toISO(s); if(!iso) return s||""; var d=new Date(iso+"T12:00:00"); return d.toLocaleDateString("en-US",{month:"short",day:"numeric"}); }
+  function find(id){ for(var i=0;i<data.items.length;i++) if(data.items[i].id===id) return data.items[i]; return null; }
+
+  function counts(){
+    var open=0, pipe=0, won=0, due=0, lost=0, comp=0, byStatus={}; STATUSES.forEach(function(s){byStatus[s]={n:0,v:0};});
+    var t=todayISO();
+    data.items.forEach(function(it){
+      var v=+it.value||0, st=it.status||"New"; byStatus[st]=byStatus[st]||{n:0,v:0}; byStatus[st].n++; byStatus[st].v+=v;
+      if(st==="New"||st==="Quoted") open++;
+      if(st==="New"||st==="Quoted"||st==="Booked") pipe+=v;
+      if(st==="Completed"){ won+=v; comp++; }
+      if(st==="Lost") lost++;
+      if((st==="New"||st==="Quoted"||st==="Booked") && it.followup){ var f=toISO(it.followup); if(f && f<=t) due++; }
+    });
+    var wr=(comp+lost)?Math.round(comp/(comp+lost)*100):0;
+    return {open:open,pipe:pipe,won:won,due:due,wr:wr,byStatus:byStatus};
+  }
+
+  function renderStats(){
+    var c=counts();
+    document.getElementById("tiles").innerHTML=
+      tile("Open inquiries",c.open,"new + quoted")+
+      tile("Pipeline value",fmt$(c.pipe),"open + booked")+
+      tile("Won",fmt$(c.won),"completed · "+c.wr+"% win rate")+
+      tile("Follow-ups due",c.due,c.due?"as of today":"all clear",c.due>0);
+    // pipeline bar
+    var segs="", total=0; STATUSES.forEach(function(s){total+=c.byStatus[s].v;});
+    STATUSES.forEach(function(s){ var v=c.byStatus[s].v; if(v>0 && total>0) segs+='<i style="width:'+(v/total*100).toFixed(1)+'%;background:'+PCOL[s]+'"></i>'; });
+    var leg=STATUSES.map(function(s){ return '<span><i class="dot" style="background:'+PCOL[s]+'"></i>'+s+' <b>'+c.byStatus[s].n+'</b> · '+fmt$(c.byStatus[s].v)+'</span>'; }).join("");
+    document.getElementById("pipe").innerHTML='<div class="hd">Pipeline by stage</div><div class="pbar">'+(segs||'<i style="width:100%;background:var(--chip)"></i>')+'</div><div class="plegend">'+leg+'</div>';
+  }
+  function tile(k,v,s,flag){ return '<div class="tile'+(flag?' flag':'')+'"><div class="k">'+k+'</div><div class="v">'+esc(v)+'</div><div class="s">'+esc(s)+'</div></div>'; }
+
+  function renderChips(){
+    var items=["All"].concat(STATUSES);
+    document.getElementById("chips").innerHTML=items.map(function(s){ return '<button class="fchip'+(filter===s?" on":"")+'" data-f="'+s+'">'+s+'</button>'; }).join("");
+  }
+  function renderTable(){
+    var rows=data.items.filter(function(it){
+      if(filter!=="All" && (it.status||"New")!==filter) return false;
+      if(q){ var s=(it.client+" "+it.project+" "+(it.notes||"")).toLowerCase(); if(s.indexOf(q)<0) return false; }
+      return true;
+    });
+    var t=todayISO();
+    var h='<div class="tr head"><span>Client</span><span class="pj">Project</span><span>Stage</span><span style="text-align:right">Value</span><span class="dt-col">Follow-up</span><span></span></div>';
+    if(!rows.length){ h+='<div class="empty">No inquiries'+(filter!=="All"?' in "'+filter+'"':'')+(q?' matching "'+esc(q)+'"':'')+'. Tap <b>+ Add inquiry</b> to start.</div>'; }
+    rows.forEach(function(it){
+      var fiso=toISO(it.followup), isDue=fiso&&fiso<=t&&(it.status==="New"||it.status==="Quoted"||it.status==="Booked");
+      h+='<div class="tr" data-id="'+it.id+'">'+
+        '<span class="cl" contenteditable data-f="client" data-ph="Client">'+esc(it.client||"")+'</span>'+
+        '<span class="pj" contenteditable data-f="project" data-ph="Project / notes">'+esc(it.project||"")+'</span>'+
+        '<span class="st"><button class="pill '+(it.status||"New")+'" data-cycle>'+(it.status||"New")+'</button></span>'+
+        '<span class="val" contenteditable data-f="value" data-ph="$0">'+(it.value?fmt$(it.value):"")+'</span>'+
+        '<span class="dt2 dt-col'+(isDue?" due":"")+'" contenteditable data-f="followup" data-ph="add date">'+esc(it.followup?fmtDate(it.followup):"")+'</span>'+
+        '<button class="del" data-del title="Delete">✕</button></div>';
+    });
+    document.getElementById("tbl").innerHTML=h;
+  }
+  function render(){ document.getElementById("today").textContent=new Date().toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"}); renderStats(); renderChips(); renderTable(); }
+
+  // edits
+  document.getElementById("dash").addEventListener("focusout",function(e){
+    if(reloading) return;
+    var el=e.target; if(!el.dataset||el.dataset.f===undefined||!el.isContentEditable) return;
+    if(pendingReload){ data=pendingReload; pendingReload=null; reloading=true; render(); reloading=false; return; }
+    var tr=el.closest(".tr"); if(!tr) return; var it=find(tr.dataset.id); if(!it) return;
+    var f=el.dataset.f, val=el.textContent.replace(/\u00a0/g," ").trim();
+    if(f==="value"){ it.value=parse$(val); el.textContent=it.value?fmt$(it.value):""; }
+    else if(f==="followup"){ it.followup=val; }
+    else it[f]=val;
+    save(); renderStats();
+    if(f==="value"||f==="followup") renderTable();
+  });
+  document.getElementById("dash").addEventListener("click",function(e){
+    var cyc=e.target.closest("[data-cycle]");
+    if(cyc){ var tr=cyc.closest(".tr"); var it=find(tr.dataset.id); if(it){ var i=STATUSES.indexOf(it.status||"New"); it.status=STATUSES[(i+1)%STATUSES.length]; save(); render(); } return; }
+    var del=e.target.closest("[data-del]");
+    if(del){ var tr2=del.closest(".tr"); data.items=data.items.filter(function(x){return x.id!==tr2.dataset.id;}); save(); render(); return; }
+    var fc=e.target.closest("[data-f]"); // filter chip (button with data-f is also edit cells; guard by tag+class)
+    if(fc && fc.classList.contains("fchip")){ filter=fc.dataset.f; renderChips(); renderTable(); return; }
+  });
+  document.getElementById("add").addEventListener("click",function(){ data.items.unshift({id:uid(),client:"",project:"",status:"New",value:0,received:todayISO(),followup:"",notes:""}); filter="All"; save(); render(); window.scrollTo({top:document.body.scrollHeight?0:0}); var first=document.querySelector('.tr[data-id] .cl'); if(first) first.focus(); });
+  document.getElementById("search").addEventListener("input",function(){ q=this.value.toLowerCase().trim(); renderTable(); });
+  document.getElementById("print").addEventListener("click",function(){ window.print(); });
+  document.getElementById("start").addEventListener("click",function(){ if(!data){ data={items:[],rev:0}; save(); } showDash(); });
+  document.getElementById("example").addEventListener("click",function(){ data={items:SAMPLE(),rev:0}; save(); showDash(); });
+  var armed=false,rt=null;
+  document.getElementById("reset").addEventListener("click",function(){var b=this;if(!armed){armed=true;b.textContent="Tap again to clear";b.style.color="var(--accent)";b.style.borderColor="var(--accent)";rt=setTimeout(function(){armed=false;b.textContent="Reset";b.style.color="";b.style.borderColor="";},2500);return;}clearTimeout(rt);armed=false;b.textContent="Reset";b.style.color="";b.style.borderColor="";data=null;try{localStorage.setItem(LS,JSON.stringify({cleared:true,rev:Date.now(),tab:TABID}));}catch(e){}showPanel();});
+
+  function showDash(){ document.getElementById("panel").style.display="none"; document.getElementById("dash").style.display="block"; render(); window.scrollTo({top:0}); }
+  function showPanel(){ document.getElementById("dash").style.display="none"; document.getElementById("panel").style.display="block"; }
+
+  window.addEventListener("storage",function(e){
+    if(e.key!==LS) return; var cur=null; try{cur=JSON.parse(e.newValue||"null");}catch(_){cur=null;} if(!cur) return;
+    if(cur.cleared){ if(!data||!data.rev||(cur.rev&&cur.rev>data.rev)){ reloading=true; data=null; showPanel(); reloading=false; } return; }
+    if(cur.items===undefined) return;
+    if(data && data.rev && cur.rev && cur.rev<=data.rev) return;
+    if(document.getElementById("dash").style.display==="none"){ data=cur; return; }
+    var ae=document.activeElement; if(ae&&ae.isContentEditable){ pendingReload=cur; return; }
+    reloading=true; data=cur; render(); reloading=false;
+  });
+
+  function SAMPLE(){ return [
+    {id:uid(),client:"Lumen Athletic",project:"Spring brand film",status:"Booked",value:18500,received:"2026-12-08",followup:"2026-12-28",notes:""},
+    {id:uid(),client:"Harbor & Vine",project:"Restaurant launch reel",status:"Quoted",value:6200,received:"2026-12-15",followup:"2026-12-22",notes:""},
+    {id:uid(),client:"Nova Health",project:"3-part testimonial series",status:"New",value:0,received:"2026-12-20",followup:"2026-12-23",notes:""},
+    {id:uid(),client:"Atlas Realty",project:"Agent sizzle + listings",status:"Quoted",value:4800,received:"2026-12-11",followup:"2026-12-19",notes:""},
+    {id:uid(),client:"Cedar & Oak",project:"Furniture product videos",status:"Completed",value:9400,received:"2026-11-02",followup:"",notes:""},
+    {id:uid(),client:"Pulse Fitness",project:"Membership promo",status:"Completed",value:5200,received:"2026-10-18",followup:"",notes:""},
+    {id:uid(),client:"Mesa Coffee Co.",project:"Founder story",status:"Lost",value:3500,received:"2026-11-20",followup:"",notes:"went with in-house"},
+    {id:uid(),client:"Vero Events",project:"Highlight film",status:"Booked",value:7800,received:"2026-12-05",followup:"2026-12-29",notes:""},
+    {id:uid(),client:"Kindred Studio",project:"Course promo + ads",status:"New",value:0,received:"2026-12-21",followup:"2026-12-24",notes:""}
+  ]; }
+
+  data=load();
+  if(data && data.cleared) data=null;
+  if(data && data.items){ showDash(); } else { data=null; }
+})();
+</script>
+</body>
+</html>
