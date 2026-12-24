@@ -33,4 +33,18 @@ The remixable prompt behind the [Studio Dashboard](https://mv2prod.github.io/stu
 - Add a monthly/quarterly filter, or group the table by stage.
 - Swap the accent color and footer credit for your own.
 
+## Make it a live, AI-powered tracker
+
+The version above is fully offline: one file, your data in the browser. To turn it into a dashboard that tracks and updates itself, hand this follow-on prompt to a capable AI agent (one that can run code and connect to your tools):
+
+> Take the Studio Dashboard and make it live. Keep the same layout, stat tiles and pipeline bar, but replace `localStorage` with a small backend (e.g. a Cloudflare Worker + D1, or Supabase) so the data is shared and always current.
+>
+> **Auto-capture with AI:** connect my inbox (Gmail/Outlook). For each new message, have the AI read it and decide whether it's a new inquiry or an update to an existing one. On a new inquiry it creates a row and fills in client, project, a value estimate and the source. On a reply it moves the stage (New → Quoted → Booked → Completed/Lost) and updates the follow-up date. Always show the AI's guess as editable, never final.
+>
+> **Reminders:** every morning, check for open inquiries whose follow-up date is today or overdue and send me a reminder (email, Slack or text) listing who to chase, each with a one-line AI-drafted nudge I can send as-is. Do the same when a booked shoot date is coming up.
+>
+> **Live view:** host the dashboard so it refreshes on its own and I can open it on any device. Keep the two-tab guard, the print rule and the offline-friendly styling.
+
+Start simple: wire the inbox read and the daily reminder first, then add auto-status and value estimates once you trust the AI's reads. Keep a human in the loop on anything that changes a client's stage or money.
+
 Built with Claude by [MV2 Productions](https://mv2prod.co).
